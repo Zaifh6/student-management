@@ -1,0 +1,7 @@
+# Send Docker only what the image needs. Secrets never enter the build.
+*
+!app
+!wsgi.py
+!requirements.txt
+!requirements-monitoring.txt
+**/__pycache__
