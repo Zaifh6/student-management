@@ -49,7 +49,7 @@ SKU=B1 infra/provision.sh
 SKU=F1 infra/provision.sh
 ```
 
-**"No subscriptions found" at `az login`.** Signing in is not enough; the account also needs a subscription. Create one with [Azure for Students](https://azure.microsoft.com/free/students) (university email, no bank card) or the [free account](https://azure.microsoft.com/free) (needs a card), then run `az login` again.
+**"No subscriptions found" at `az login`.** Signing in is not enough; the account also needs a subscription. Create one with [Azure for Students](https://azure.microsoft.com/free/students) (university email, no bank card) or the [free account](https://azure.microsoft.com/free) (needs a card), then run `az login` again. The free account works only once per person. If you have used it before, use Azure for Students, a teammate's subscription, or a pay-as-you-go subscription.
 
 **Region errors.** Student subscriptions often allow only some regions. If Azure rejects the region, delete `infra/.env` and run the script again with another one, for example `LOCATION=westeurope`.
 
