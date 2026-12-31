@@ -1,0 +1,81 @@
+# Continuous deployment to Azure.
+#   Push to main:  test, build, publish, deploy, verify.
+#   Run manually:  leave the tag empty to do the same, or enter an image tag that
+#                  is already on Docker Hub to redeploy it (recovery).
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Recovery only: existing image tag to redeploy, e.g. gha-12-a1b2c3d"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# One deployment at a time, and never stop one halfway.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: CI
+    if: ${{ !inputs.image_tag }}
+    uses: ./.github/workflows/ci.yml
+    with:
+      publish: true
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  deploy:
+    name: Deploy and verify
+    needs: build
+    # Run after a successful build, or when the build was skipped for a recovery.
+    if: ${{ !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && inputs.image_tag)) }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.AZURE_WEBAPP_URL }}
+    permissions:
+      contents: read
+      id-token: write # lets the job request a short-lived OIDC token for Azure
+    env:
+      TAG: ${{ inputs.image_tag || needs.build.outputs.image_tag }}
+      IMAGE: docker.io/${{ vars.DOCKERHUB_USERNAME }}/student-management
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Check that the image exists on Docker Hub
+        run: docker manifest inspect "$IMAGE:$TAG" > /dev/null
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy the image to Azure App Service
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          WEBAPP: ${{ vars.AZURE_WEBAPP_NAME }}
+        run: |
+          az webapp config container set \
+            --resource-group "$RESOURCE_GROUP" --name "$WEBAPP" \
+            --container-image-name "$IMAGE:$TAG" --output none
+
+      - name: Verify the live site
+        env:
+          URL: ${{ vars.AZURE_WEBAPP_URL }}
+        run: scripts/verify-deployment.sh "$URL" "$TAG"
+
+      - name: Write the summary
+        env:
+          URL: ${{ vars.AZURE_WEBAPP_URL }}
+        run: echo "Deployed \`$IMAGE:$TAG\` to $URL" >> "$GITHUB_STEP_SUMMARY"
