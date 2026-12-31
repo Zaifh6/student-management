@@ -1,0 +1,33 @@
+# Jenkins controller and one build agent. Start it with jenkins/setup.sh.
+name: student-management-jenkins
+
+services:
+  controller:
+    build: ./controller
+    restart: unless-stopped
+    ports:
+      # Only this computer can open Jenkins. It holds deployment credentials.
+      - "127.0.0.1:${JENKINS_PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      JENKINS_URL: http://localhost:${JENKINS_PORT:-8080}/
+      SECRETS: /run/jenkins-secrets # Configuration as Code reads secret files here
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - ./secrets:/run/jenkins-secrets:ro
+    depends_on: [agent]
+
+  agent:
+    build: ./agent
+    restart: unless-stopped
+    environment:
+      JENKINS_AGENT_SSH_PUBKEY: ${AGENT_SSH_PUBLIC_KEY:?Start Jenkins with jenkins/setup.sh}
+    volumes:
+      # Builds images with this computer's Docker. Whoever controls this socket
+      # controls the computer, so only run pipelines you trust.
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins-home:

@@ -1,0 +1,15 @@
+# Pipelines and branch discovery
+workflow-aggregator
+git
+pipeline-graph-view
+timestamper
+# Test reports
+junit
+# Credentials
+credentials-binding
+plain-credentials
+# Agent connection
+ssh-slaves
+# Configuration from files instead of clicks
+configuration-as-code
+job-dsl

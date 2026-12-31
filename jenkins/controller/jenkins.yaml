@@ -1,0 +1,92 @@
+# Jenkins Configuration as Code. Every ${NAME} comes from jenkins/.env (settings)
+# or from a file in jenkins/secrets/ (secrets). Git ignores both.
+jenkins:
+  systemMessage: "CI/CD server for the Student Management System"
+  numExecutors: 0 # the controller never runs builds, the agent does
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: DOCKERHUB_USERNAME
+            value: "${DOCKERHUB_USERNAME:-local}"
+          - key: AZURE_RESOURCE_GROUP
+            value: "${AZURE_RESOURCE_GROUP:-not-set}"
+          - key: AZURE_WEBAPP_NAME
+            value: "${AZURE_WEBAPP_NAME:-not-set}"
+          - key: AZURE_WEBAPP_URL
+            value: "${AZURE_WEBAPP_URL:-not-set}"
+  nodes:
+    - permanent:
+        name: docker-agent
+        labelString: docker
+        numExecutors: 1
+        remoteFS: /home/jenkins/agent
+        launcher:
+          ssh:
+            host: agent
+            port: 22
+            credentialsId: agent-ssh-key
+            # The agent is reachable only on the private Docker network.
+            sshHostKeyVerificationStrategy: nonVerifyingKeyVerificationStrategy
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - basicSSHUserPrivateKey:
+              id: agent-ssh-key
+              scope: SYSTEM
+              description: Controller to agent connection
+              username: jenkins
+              privateKeySource:
+                directEntry:
+                  privateKey: "${AGENT_SSH_PRIVATE_KEY}"
+          - usernamePassword:
+              id: dockerhub
+              scope: GLOBAL
+              description: Docker Hub access token
+              username: "${DOCKERHUB_USERNAME:-not-set}"
+              password: "${DOCKERHUB_TOKEN:-not-set}"
+          - usernamePassword:
+              id: azure-service-principal
+              scope: GLOBAL
+              description: Azure identity that can manage only this web app
+              username: "${AZURE_CLIENT_ID:-not-set}"
+              password: "${AZURE_CLIENT_SECRET:-not-set}"
+          - string:
+              id: azure-tenant-id
+              scope: GLOBAL
+              description: Azure tenant ID
+              secret: "${AZURE_TENANT_ID:-not-set}"
+
+unclassified:
+  location:
+    url: "${JENKINS_URL:-http://localhost:8080/}"
+
+jobs:
+  # Multibranch: every branch with a Jenkinsfile gets its own pipeline. Jenkins asks
+  # GitHub for changes every 2 minutes, because a webhook cannot reach localhost.
+  - script: |
+      multibranchPipelineJob('student-management') {
+        displayName('Student Management System')
+        branchSources {
+          git {
+            id('github')
+            remote('${GITHUB_REPO_URL:-https://github.com/not-set/not-set.git}')
+          }
+        }
+        triggers {
+          periodicFolderTrigger { interval('2m') }
+        }
+        orphanedItemStrategy {
+          discardOldItems { numToKeep(5) }
+        }
+      }
