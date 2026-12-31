@@ -87,10 +87,13 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub',
                         usernameVariable: 'HUB_USER', passwordVariable: 'HUB_TOKEN')]) {
-                    sh '''
-                        echo "$HUB_TOKEN" | docker login --username "$HUB_USER" --password-stdin
-                        docker push "$IMAGE:$IMAGE_TAG"
-                    '''
+                    // An upload can drop on a slow connection. A new attempt sends only what is missing.
+                    retry(3) {
+                        sh '''
+                            echo "$HUB_TOKEN" | docker login --username "$HUB_USER" --password-stdin
+                            docker push --quiet "$IMAGE:$IMAGE_TAG"
+                        '''
+                    }
                 }
             }
         }
