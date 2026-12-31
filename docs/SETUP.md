@@ -49,6 +49,8 @@ SKU=B1 infra/provision.sh
 SKU=F1 infra/provision.sh
 ```
 
+**"No subscriptions found" at `az login`.** Signing in is not enough; the account also needs a subscription. Create one with [Azure for Students](https://azure.microsoft.com/free/students) (university email, no bank card) or the [free account](https://azure.microsoft.com/free) (needs a card), then run `az login` again.
+
 **Region errors.** Student subscriptions often allow only some regions. If Azure rejects the region, delete `infra/.env` and run the script again with another one, for example `LOCATION=westeurope`.
 
 **Permission errors at step 3/4.** Some universities do not let students create service principals. Use a personal Azure account, or ask the administrator to create one with the *Website Contributor* role on the web app, and save its ID and password as `jenkins/secrets/AZURE_CLIENT_ID` and `jenkins/secrets/AZURE_CLIENT_SECRET`.
