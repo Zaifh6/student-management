@@ -49,7 +49,9 @@ SKU=B1 infra/provision.sh
 SKU=F1 infra/provision.sh
 ```
 
-**Region errors.** Student subscriptions often allow only some regions. If Azure rejects the region, delete `infra/.env` and run the script again with another one, for example `LOCATION=westeurope`.
+**"No subscriptions found" at `az login`.** Signing in is not enough; the account also needs a subscription. Create one with [Azure for Students](https://azure.microsoft.com/free/students) (university email, no bank card) or the [free account](https://azure.microsoft.com/free) (needs a card), then run `az login` again. The free account works only once per person. If you have used it before, use Azure for Students, a teammate's subscription, or a pay-as-you-go subscription.
+
+**Region errors.** Some subscriptions allow only some regions, and `SubscriptionIsOverQuotaForSku` means yours has no free-plan quota in that region. Remove the empty resource group with `az group delete --name student-management-rg`, then run the script again with another region, for example `LOCATION=centralindia`. In December 2026 a new pay-as-you-go subscription had free-plan quota in `centralindia`, `swedencentral` and `westus2`, but not in `eastus`.
 
 **Permission errors at step 3/4.** Some universities do not let students create service principals. Use a personal Azure account, or ask the administrator to create one with the *Website Contributor* role on the web app, and save its ID and password as `jenkins/secrets/AZURE_CLIENT_ID` and `jenkins/secrets/AZURE_CLIENT_SECRET`.
 
