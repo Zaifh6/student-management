@@ -3,11 +3,11 @@
 ## System
 
 ```mermaid
-flowchart LR
+flowchart TB
     dev[Team member] -->|git push, pull request| repo[GitHub repository]
 
     repo -->|push event| gha[GitHub Actions<br/>hosted runner]
-    repo -->|checked every 2 minutes| ctl
+    repo -->|checked every 2 minutes| jenkins
 
     subgraph jenkins [Jenkins, in Docker]
         ctl[Controller] -->|SSH| agent[Agent]
@@ -15,17 +15,15 @@ flowchart LR
 
     gha -->|push image| hub[(Docker Hub)]
     agent -->|push image| hub
+    gha -->|OIDC sign-in,<br/>set image| azure
+    agent -->|service principal,<br/>set image| azure
+    hub -->|pull image| azure
 
     subgraph azure [Azure resource group]
-        app[App Service<br/>Linux container]
-        monitor[Log Analytics and<br/>Application Insights]
-        app -->|logs, requests, errors| monitor
+        app[App Service<br/>Linux container] -->|logs, requests, errors| monitor[Log Analytics and<br/>Application Insights]
     end
 
-    gha -->|OIDC sign-in, set image| app
-    agent -->|service principal, set image| app
-    hub -->|pull image| app
-    user[Visitor] -->|HTTPS| app
+    user[Visitor] -->|HTTPS| azure
 ```
 
 Both pipelines deploy the same way. They publish an image with a unique tag, tell the web app to run that tag, then read `/version` on the public site until it reports the same tag. A deployment counts as successful only when the new build is really live.

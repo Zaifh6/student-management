@@ -94,3 +94,4 @@ docs/                 Setup, architecture, operations and team guides
 - [Architecture](docs/ARCHITECTURE.md): diagrams, key concepts, and Jenkins compared with GitHub Actions
 - [Runbook](docs/RUNBOOK.md): deployment scenarios, recovery, monitoring and common errors
 - [Team guide](docs/TEAM-GUIDE.md): Git workflow, tasks and the merge conflict exercise
+- [Technical report](docs/Technical-Report.docx): draft, with the diagrams in `docs/diagrams` and evidence in `docs/screenshots`
