@@ -2,6 +2,9 @@
 
 A small web application that is tested, packaged and deployed to Microsoft Azure by two independent CI/CD pipelines: Jenkins and GitHub Actions.
 
+- **Live site:** https://student-mgmt-bbe3d3.azurewebsites.net (the first visit can take a minute, because the free plan sleeps when idle)
+- **Docker image:** https://hub.docker.com/r/zaifh654321/student-management
+
 ## Features
 
 - **Students:** add, edit, delete and search students.
