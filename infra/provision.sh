@@ -77,9 +77,17 @@ jq -n --arg appName "$APP_NAME" --arg sku "$SKU" --arg containerImage "$image" \
   '{"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
     contentVersion: "1.0.0.0",
     parameters: ($ARGS.named | map_values({value: .}))}' > "$parameters"
-outputs=$(az deployment group create --resource-group "$RESOURCE_GROUP" --name main \
-  --template-file infra/main.bicep --parameters "@$parameters" \
-  --query properties.outputs --output json)
+deploy() {
+  az deployment group create --resource-group "$RESOURCE_GROUP" --name main \
+    --template-file infra/main.bicep --parameters "@$parameters" \
+    --query properties.outputs --output json
+}
+# On a first run Azure can say the web app it just created was not found.
+outputs=$(deploy) || {
+  echo "The deployment failed. Trying once more in 30 seconds." >&2
+  sleep 30
+  outputs=$(deploy)
+}
 app_id=$(jq -r .webAppId.value <<<"$outputs")
 app_url=$(jq -r .webAppUrl.value <<<"$outputs")
 
