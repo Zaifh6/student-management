@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <div>
+    <h1>{{ student.name }}</h1>
+    <p class="meta">{{ student.roll_no }}, {{ student.department }}, {{ student.email }}</p>
+  </div>
+  <p class="gpa"><span>GPA</span> {{ "%.2f"|format(gpa) if gpa is not none else "Not graded" }}</p>
+</div>
+
+<h2>Transcript</h2>
+{% if transcript %}
+<div class="scroll"><table>
+  <thead><tr><th>Code</th><th>Course</th><th class="num">Credits</th><th>Grade</th>{% if session.admin %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+    {% for row in transcript %}
+    <tr>
+      <td>{{ row.code }}</td>
+      <td>{{ row.title }}</td>
+      <td class="num">{{ row.credits }}</td>
+      {% if session.admin %}
+      <td>
+        <form method="post" class="inline" action="{{ url_for('enrolments.grade', enrolment_id=row.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="grade" aria-label="Grade for {{ row.title }}">
+            <option value="">Not graded</option>
+            {% for grade in grades %}<option {{ "selected" if grade == row.grade }}>{{ grade }}</option>{% endfor %}
+          </select>
+          <button class="quiet">Save</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="{{ url_for('enrolments.delete', enrolment_id=row.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="quiet">Withdraw</button>
+        </form>
+      </td>
+      {% else %}
+      <td>{{ row.grade or "Not graded" }}</td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">Not enrolled in any course yet.</p>
+{% endif %}
+
+{% if session.admin %}
+{% if available %}
+<h2>Enrol in a course</h2>
+<form method="post" class="search" action="{{ url_for('enrolments.create') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="student_id" value="{{ student.id }}">
+  <select name="course_id" aria-label="Course">
+    {% for course in available %}<option value="{{ course.id }}">{{ course.code }} {{ course.title }}</option>{% endfor %}
+  </select>
+  <button>Enrol</button>
+</form>
+{% endif %}
+<div class="actions">
+  <a class="button quiet" href="{{ url_for('students.edit', student_id=student.id) }}">Edit student</a>
+  <details>
+    <summary>Delete student</summary>
+    <form method="post" action="{{ url_for('students.delete', student_id=student.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p>This also removes the transcript and cannot be undone.</p>
+      <button class="danger">Delete {{ student.name }}</button>
+    </form>
+  </details>
+</div>
+{% endif %}
+{% endblock %}

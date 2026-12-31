@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Course code <input name="code" value="{{ course.code }}" maxlength="20" required></label>
+  <label>Title <input name="title" value="{{ course.title }}" maxlength="100" required></label>
+  <label>Credits <input name="credits" type="number" min="1" max="6" value="{{ course.credits }}" required></label>
+  <label>Capacity <input name="capacity" type="number" min="1" max="500" value="{{ course.capacity }}" required></label>
+  <button>Save course</button>
+</form>
+{% endblock %}

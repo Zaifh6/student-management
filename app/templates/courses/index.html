@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Courses</h1>
+  {% if session.admin %}<a class="button" href="{{ url_for('courses.create') }}">Add course</a>{% endif %}
+</div>
+{% if courses %}
+<div class="scroll"><table>
+  <thead><tr><th>Code</th><th>Course</th><th class="num">Credits</th><th class="num">Seats taken</th></tr></thead>
+  <tbody>
+    {% for course in courses %}
+    <tr>
+      <td>{{ course.code }}</td>
+      <td><a href="{{ url_for('courses.detail', course_id=course.id) }}">{{ course.title }}</a></td>
+      <td class="num">{{ course.credits }}</td>
+      <td class="num">{{ course.enrolled }} of {{ course.capacity }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">No courses yet.</p>
+{% endif %}
+{% endblock %}

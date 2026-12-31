@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<dl class="totals">
+  <div><dt>Students</dt><dd>{{ totals.students }}</dd></div>
+  <div><dt>Courses</dt><dd>{{ totals.courses }}</dd></div>
+  <div><dt>Enrolments</dt><dd>{{ totals.enrolments }}</dd></div>
+  <div><dt>Awaiting a grade</dt><dd>{{ totals.ungraded }}</dd></div>
+</dl>
+<h2>Largest courses</h2>
+{% if courses %}
+<div class="scroll"><table>
+  <thead><tr><th>Code</th><th>Course</th><th class="num">Seats taken</th></tr></thead>
+  <tbody>
+    {% for course in courses %}
+    <tr>
+      <td>{{ course.code }}</td>
+      <td><a href="{{ url_for('courses.detail', course_id=course.id) }}">{{ course.title }}</a></td>
+      <td class="num">{{ course.enrolled }} of {{ course.capacity }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">No courses yet. Add one from the Courses page.</p>
+{% endif %}
+{% endblock %}

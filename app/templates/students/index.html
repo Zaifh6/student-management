@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Students</h1>
+  {% if session.admin %}<a class="button" href="{{ url_for('students.create') }}">Add student</a>{% endif %}
+</div>
+<form class="search" role="search">
+  <input name="q" type="search" value="{{ search }}" aria-label="Search students" placeholder="Name, roll number or department">
+  <button>Search</button>
+</form>
+{% if students %}
+<div class="scroll"><table>
+  <thead><tr><th>Roll no.</th><th>Name</th><th>Department</th><th>Email</th></tr></thead>
+  <tbody>
+    {% for student in students %}
+    <tr>
+      <td>{{ student.roll_no }}</td>
+      <td><a href="{{ url_for('students.detail', student_id=student.id) }}">{{ student.name }}</a></td>
+      <td>{{ student.department }}</td>
+      <td>{{ student.email }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">{% if search %}No students match “{{ search }}”.{% else %}No students yet.{% endif %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<h1>{{ course.title }}</h1>
+<p class="meta">{{ course.code }}, {{ course.credits }} credits, {{ roster|length }} of {{ course.capacity }} seats taken</p>
+<h2>Class roster</h2>
+{% if roster %}
+<div class="scroll"><table>
+  <thead><tr><th>Roll no.</th><th>Name</th><th>Department</th><th>Grade</th></tr></thead>
+  <tbody>
+    {% for student in roster %}
+    <tr>
+      <td>{{ student.roll_no }}</td>
+      <td><a href="{{ url_for('students.detail', student_id=student.id) }}">{{ student.name }}</a></td>
+      <td>{{ student.department }}</td>
+      <td>{{ student.grade or "Not graded" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="empty">Nobody is enrolled yet. Enrol students from their own page.</p>
+{% endif %}
+{% if session.admin %}
+<div class="actions">
+  <a class="button quiet" href="{{ url_for('courses.edit', course_id=course.id) }}">Edit course</a>
+  <details>
+    <summary>Delete course</summary>
+    <form method="post" action="{{ url_for('courses.delete', course_id=course.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p>This also removes its enrolments and grades and cannot be undone.</p>
+      <button class="danger">Delete {{ course.title }}</button>
+    </form>
+  </details>
+</div>
+{% endif %}
+{% endblock %}
